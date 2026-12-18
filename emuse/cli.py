@@ -45,7 +45,7 @@ def build_parser():
     split.add_argument("-q", "--reads", type=Path, required=True, help="The FASTQ or FASTA file Emu classified, optionally gzipped")
     split.add_argument("-o", "--out-dir", type=Path, required=True, help="Directory for the split reads")
     split.add_argument("-p", "--min-probability", type=probability, default=split_reads.DEFAULT_MIN_PROBABILITY,
-                       help=f"Reads whose most likely species has a lower probability go to {split_reads.AMBIGUOUS}. "
+                       help=f"Reads whose most likely species has this probability or lower go to {split_reads.AMBIGUOUS}. "
                             f"Default is {split_reads.DEFAULT_MIN_PROBABILITY}")
     split.set_defaults(func=split_reads.run)
 

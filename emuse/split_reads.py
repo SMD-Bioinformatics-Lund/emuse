@@ -54,7 +54,7 @@ def assign_reads(probabilities, min_probability=DEFAULT_MIN_PROBABILITY, taxonom
     assignments["species"] = assignments["tax_id"].map(taxonomy.taxid_to_label)
     assignments["runner_up_species"] = assignments["runner_up_tax_id"].map(taxonomy.taxid_to_label)
     assignments["file"] = [
-        file_label(tax_id, species) if probability >= min_probability else AMBIGUOUS
+        file_label(tax_id, species) if probability > min_probability else AMBIGUOUS
         for tax_id, species, probability in zip(assignments["tax_id"], assignments["species"], assignments["probability"])
     ]
     return assignments[["read_id", "tax_id", "species", "probability",

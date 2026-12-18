@@ -155,7 +155,7 @@ emuse split-reads \
 ```
 
 Each read goes to its most likely species, as `<tax_id>_<species>.fastq.gz`.
-Reads whose most likely species has a probability below `--min-probability`
+Reads whose most likely species has a probability of `--min-probability` or lower
 (`-p`, default 0.5) go to `ambiguous`, and reads Emu didn't classify go to
 `unclassified`. It also writes `read_assignments.tsv` (most likely and runner-up
 species per read) and `summary.tsv` (reads per file).
