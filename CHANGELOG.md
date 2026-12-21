@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - [#49](https://github.com/kclinmicro/emuse/pull/49) Added a central CLI (`emuse/cli.py`) with `report` and `alignment-metrics` subcommands, and `python -m emuse`. `report` is the default, so existing `emuse -i …` calls still work (by @ryanjameskennedy)
 
-- [#52](https://github.com/kclinmicro/emuse/pull/52) Added `emuse split-reads` for sorting reads into one file per species using Emu's read assignments (by @ryanjameskennedy)
+- [#52](https://github.com/kclinmicro/emuse/pull/52) Added `emuse split-reads` for sorting reads into one file per species using Emu's read assignments, with `--taxonomy` (`-t`) for the species names of custom databases such as UNITE (by @ryanjameskennedy)
 
 ### Changed
 

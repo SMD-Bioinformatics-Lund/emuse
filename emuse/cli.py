@@ -47,6 +47,9 @@ def build_parser():
     split.add_argument("-p", "--min-probability", type=probability, default=split_reads.DEFAULT_MIN_PROBABILITY,
                        help=f"Reads whose most likely species has this probability or lower go to {split_reads.AMBIGUOUS}. "
                             f"Default is {split_reads.DEFAULT_MIN_PROBABILITY}")
+    split.add_argument("-t", "--taxonomy", type=Path,
+                       help="taxonomy.tsv of the Emu database, for the species names. Needed for custom databases such as UNITE. "
+                            "Default is the bundled taxonomy of Emu's default database")
     split.set_defaults(func=split_reads.run)
 
     return argp, set(subcommands.choices)

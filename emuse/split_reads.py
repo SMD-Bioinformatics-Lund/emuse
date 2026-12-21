@@ -44,6 +44,8 @@ def best_assignments(probabilities):
 
 
 def file_label(tax_id, species):
+    if "/" in tax_id or "\\" in tax_id:
+        raise ValueError(f"Tax ID can't be used in a file name: {tax_id}")
     slug = re.sub(r"[^a-z0-9]+", "_", species.lower()).strip("_")
     return f"{tax_id}_{slug}" if slug and slug != tax_id else tax_id
 
@@ -64,11 +66,13 @@ def assign_reads(probabilities, min_probability=DEFAULT_MIN_PROBABILITY, taxonom
 def write_split_reads(reads_path, assignments, out_dir):
     """Write each read to its file from assignments, and reads Emu didn't classify to unclassified."""
     file_by_read = dict(zip(assignments["read_id"], assignments["file"]))
+    missing = set(file_by_read)
     handles = {}
     counts = {}
     try:
         with pysam.FastxFile(str(reads_path)) as reads:
             for read in reads:
+                missing.discard(read.name)
                 label = file_by_read.get(read.name, UNCLASSIFIED)
                 if label not in handles:
                     extension = "fastq" if read.quality else "fasta"
@@ -78,6 +82,8 @@ def write_split_reads(reads_path, assignments, out_dir):
     finally:
         for handle in handles.values():
             handle.close()
+    if missing:
+        log.warning(f"{len(missing)} reads in the read-assignment file were not found in {reads_path}")
     return counts
 
 
@@ -101,9 +107,6 @@ def split_reads(assignment_path, reads_path, out_dir, min_probability=DEFAULT_MI
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     assignments = assign_reads(read_assignment_probabilities(assignment_path), min_probability, taxonomy)
     counts = write_split_reads(reads_path, assignments, out_dir)
-    missing = len(assignments) - sum(n for label, n in counts.items() if label != UNCLASSIFIED)
-    if missing:
-        log.warning(f"{missing} reads in {assignment_path} were not found in {reads_path}")
     assignments.to_csv(Path(out_dir, "read_assignments.tsv"), sep="\t", index=False)
     summary = summarise(assignments, counts)
     summary.to_csv(Path(out_dir, "summary.tsv"), sep="\t", index=False)
@@ -111,5 +114,5 @@ def split_reads(assignment_path, reads_path, out_dir, min_probability=DEFAULT_MI
 
 
 def run(args):
-    summary = split_reads(args.read_assignments, args.reads, args.out_dir, args.min_probability)
+    summary = split_reads(args.read_assignments, args.reads, args.out_dir, args.min_probability, TaxTranslator(args.taxonomy))
     print(summary.to_string(index=False))

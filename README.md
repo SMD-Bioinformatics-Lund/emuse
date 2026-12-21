@@ -160,6 +160,12 @@ Reads whose most likely species has a probability of `--min-probability` or lowe
 `unclassified`. It also writes `read_assignments.tsv` (most likely and runner-up
 species per read) and `summary.tsv` (reads per file).
 
+The species names come from the taxonomy of Emu's default database. For any other
+database, such as UNITE (ITS) or GTDB, give the database's own taxonomy with
+`--taxonomy <emu_db>/taxonomy.tsv` (`-t`). Custom databases often number their tax
+IDs 1, 2, 3…, and some of those are also NCBI tax IDs, so without it species can
+get the wrong name.
+
 ### Roadmap
 
 Emuse currently expects a TRANA pipeline run directory. A future release will

@@ -2,10 +2,10 @@ import gzip
 
 import pandas as pd
 import pysam
-from pytest import approx
+from pytest import approx, raises
 
 from emuse.cli import main
-from emuse.split_reads import assign_reads, read_assignment_probabilities
+from emuse.split_reads import assign_reads, file_label, read_assignment_probabilities
 
 SEQ = "ACGT" * 10
 
@@ -58,3 +58,22 @@ def test_split_reads_subcommand(tmp_path):
         assert [read.name for read in unclassified] == ["read5"]
     assert (out_dir / "read_assignments.tsv").exists()
 
+
+
+def test_split_reads_custom_taxonomy(tmp_path, caplog):
+    assignments = tmp_path / "assignments.tsv"
+    assignments.write_text("\t381\nread1\t1.0\nread2\t1.0\n")
+    taxonomy = tmp_path / "taxonomy.tsv"
+    taxonomy.write_text("tax_id\tspecies\n381\tAspergillus_flavus\n")
+    reads = tmp_path / "reads.fasta"
+    reads.write_text(f">read1\n{SEQ}\n>read1\n{SEQ}\n")
+
+    main(["split-reads", "-r", str(assignments), "-q", str(reads), "-o", str(tmp_path / "split"), "-t", str(taxonomy)])
+
+    assert (tmp_path / "split" / "381_aspergillus_flavus.fasta.gz").exists()
+    assert "1 reads in the read-assignment file were not found" in caplog.text
+
+
+def test_file_label_rejects_path_separator():
+    with raises(ValueError):
+        file_label("SH1/08FU", "Aspergillus flavus")
